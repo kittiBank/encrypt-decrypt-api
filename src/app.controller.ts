@@ -1,8 +1,11 @@
 import { Controller, Get, Post, Body } from '@nestjs/common';
+import {
+  ApiOperation,
+  ApiResponse as ApiResponseDecorator,
+} from '@nestjs/swagger';
 import { AppService } from './app.service';
 import { GetEncryptDataDto } from './dto/get-encrypt-data.dto';
 import { GetDecryptDataDto } from './dto/get-decrypt-data.dto';
-import type { ApiResponse } from './dto/response.dto';
 
 @Controller()
 export class AppController {
@@ -13,15 +16,25 @@ export class AppController {
     return this.appService.getHello();
   }
 
+  // Encrypt endpoint
   @Post('get-encrypt-data')
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  getEncryptData(@Body() _body: GetEncryptDataDto): ApiResponse {
-    return this.appService.getEncryptData();
+  @ApiOperation({ summary: 'Encrypt payload with AES and RSA' })
+  @ApiResponseDecorator({
+    status: 200,
+    description: 'Encryption successful',
+  })
+  getEncryptData(@Body() body: GetEncryptDataDto): any {
+    return this.appService.encryptData(body.payload);
   }
 
+  // Decrypt endpoint
   @Post('get-decrypt-data')
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  getDecryptData(@Body() _body: GetDecryptDataDto): ApiResponse {
-    return this.appService.getDecryptData();
+  @ApiOperation({ summary: 'Decrypt payload with AES and RSA' })
+  @ApiResponseDecorator({
+    status: 200,
+    description: 'Decryption successful',
+  })
+  getDecryptData(@Body() body: GetDecryptDataDto): any {
+    return this.appService.decryptData(body.data1, body.data2);
   }
 }
